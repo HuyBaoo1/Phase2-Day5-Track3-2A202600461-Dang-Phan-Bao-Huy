@@ -1,7 +1,8 @@
 """Supervisor / router skeleton."""
 
 from multi_agent_research_lab.agents.base import BaseAgent
-from multi_agent_research_lab.core.errors import StudentTodoError
+from multi_agent_research_lab.core.config import get_settings
+from multi_agent_research_lab.core.schemas import AgentName, AgentResult
 from multi_agent_research_lab.core.state import ResearchState
 
 
@@ -11,12 +12,32 @@ class SupervisorAgent(BaseAgent):
     name = "supervisor"
 
     def run(self, state: ResearchState) -> ResearchState:
-        """Update `state.route_history` with the next route.
+        """Update `state.route_history` with the next route."""
 
-        TODO(student): Implement routing policy. Suggested steps:
-        - Inspect request, current notes, and missing fields.
-        - Choose one of: researcher, analyst, writer, done.
-        - Enforce max iterations and failure fallback.
-        """
+        settings = get_settings()
+        if state.iteration >= settings.max_iterations:
+            next_route = "done"
+            reason = "max_iterations_reached"
+        elif not state.research_notes:
+            next_route = "researcher"
+            reason = "research_notes_missing"
+        elif not state.analysis_notes:
+            next_route = "analyst"
+            reason = "analysis_notes_missing"
+        elif not state.final_answer:
+            next_route = "writer"
+            reason = "final_answer_missing"
+        else:
+            next_route = "done"
+            reason = "workflow_complete"
 
-        raise StudentTodoError("TODO(student): implement SupervisorAgent.run")
+        state.record_route(next_route)
+        state.add_trace_event(self.name, {"next_route": next_route, "reason": reason})
+        state.agent_results.append(
+            AgentResult(
+                agent=AgentName.SUPERVISOR,
+                content=f"Route selected: {next_route}",
+                metadata={"reason": reason},
+            )
+        )
+        return state

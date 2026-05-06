@@ -2,76 +2,80 @@
 
 ## Scenario
 
-Bạn cần xây dựng một research assistant có thể nhận câu hỏi dài, tìm thông tin, phân tích và viết câu trả lời cuối cùng. Lab yêu cầu so sánh hai cách làm:
+Ban can xay dung mot research assistant co the nhan cau hoi dai, tim thong tin,
+phan tich va viet cau tra loi cuoi cung. Lab so sanh hai cach lam:
 
-1. **Single-agent baseline**: một agent làm toàn bộ.
-2. **Multi-agent workflow**: Supervisor điều phối Researcher, Analyst, Writer.
+1. Single-agent baseline: mot agent lam toan bo.
+2. Multi-agent workflow: Supervisor dieu phoi Researcher, Analyst, Writer.
 
-## Quy tắc quan trọng
+## Quy Tac Quan Trong
 
-- Không thêm agent nếu không có lý do rõ ràng.
-- Mỗi agent phải có responsibility riêng.
-- Shared state phải đủ rõ để debug.
-- Phải có trace hoặc log cho từng bước.
-- Phải benchmark, không chỉ nhìn output bằng cảm tính.
+- Khong them agent neu khong co ly do ro rang.
+- Moi agent phai co responsibility rieng.
+- Shared state phai du ro de debug.
+- Phai co trace hoac log cho tung buoc.
+- Phai benchmark, khong chi nhin output bang cam tinh.
 
 ## Milestone 1: Baseline
 
-File gợi ý:
+File chinh:
 
 - `src/multi_agent_research_lab/cli.py`
 - `src/multi_agent_research_lab/services/llm_client.py`
 
-TODO(student): thay baseline placeholder bằng một call LLM thật.
+Trang thai hien tai: baseline da dung `LLMClient`. Neu khong co `OPENAI_API_KEY`, client tra ve
+local fallback de project van chay duoc.
 
 ## Milestone 2: Supervisor
 
-File gợi ý:
+File chinh:
 
 - `src/multi_agent_research_lab/agents/supervisor.py`
 - `src/multi_agent_research_lab/graph/workflow.py`
 
-TODO(student): implement routing policy.
+Routing policy hien tai:
 
-Gợi ý câu hỏi thiết kế:
+- Thieu `research_notes` thi goi Researcher.
+- Thieu `analysis_notes` thi goi Analyst.
+- Thieu `final_answer` thi goi Writer.
+- Da co final answer hoac cham `max_iterations` thi stop.
 
-- Khi nào gọi Researcher?
-- Khi nào gọi Analyst?
-- Khi nào gọi Writer?
-- Khi nào stop?
-- Nếu agent fail thì retry hay fallback?
+## Milestone 3: Worker Agents
 
-## Milestone 3: Worker agents
-
-File gợi ý:
+File chinh:
 
 - `agents/researcher.py`
 - `agents/analyst.py`
 - `agents/writer.py`
 
-TODO(student): implement từng worker.
+Trang thai hien tai:
 
-## Milestone 4: Trace và benchmark
+- Researcher thu thap source bang Tavily neu co key, neu khong dung mock search.
+- Analyst tao claims, evidence level va risk.
+- Writer tong hop final answer kem citations.
 
-File gợi ý:
+## Milestone 4: Trace Va Benchmark
+
+File chinh:
 
 - `observability/tracing.py`
 - `evaluation/benchmark.py`
 - `evaluation/report.py`
+- `scripts/run_benchmark.py`
 
-Benchmark tối thiểu:
+Benchmark toi thieu:
 
-| Metric | Cách đo gợi ý |
+| Metric | Cach do |
 |---|---|
-| Latency | wall-clock time |
-| Cost | token usage hoặc provider usage |
-| Quality | rubric 0-10 do peer review |
-| Citation coverage | số claims có source / tổng claims chính |
-| Failure rate | số query fail / tổng query |
+| Latency | Wall-clock time |
+| Cost | Estimated provider cost, mock fallback la `0.0` |
+| Quality | Heuristic score 0-10 |
+| Citation coverage | So source duoc cite / tong source |
+| Failure rate | Co loi trong `state.errors` hay khong |
 
-## Exit ticket
+## Exit Ticket
 
-Mỗi nhóm trả lời 2 câu:
+Moi nhom tra loi 2 cau:
 
-1. Case nào nên dùng multi-agent? Vì sao?
-2. Case nào không nên dùng multi-agent? Vì sao?
+1. Case nao nen dung multi-agent? Vi sao?
+2. Case nao khong nen dung multi-agent? Vi sao?
